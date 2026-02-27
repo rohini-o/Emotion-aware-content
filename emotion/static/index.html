@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexa Learn - Emotion-Aware AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css?v=ULTRA_FIX_v6">
+</head>
+
+<body>
+
+    <!-- 0. Welcome/Auth Overlay (Appears First) -->
+    <div id="auth-overlay"
+        class="position-fixed top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center fade-in"
+        style="z-index: 2000; background: rgba(250, 249, 246, 0.85); backdrop-filter: blur(15px);">
+
+        <div class="text-center mb-4">
+            <h1 class="display-3 fw-bold gradient-text" style="letter-spacing: -2px;">Nexa Learn</h1>
+            <p class="text-muted small text-uppercase fw-bold ls-2">Emotion-Aware Intelligence</p>
+        </div>
+
+        <div class="card p-4 shadow-lg border-0 glass-morphism auth-card"
+            style="width: 100%; max-width: 420px; background: rgba(255, 255, 255, 0.95) !important;">
+            <ul class="nav nav-pills nav-fill mb-4 p-1 bg-light rounded-pill" id="auth-tabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active rounded-pill fw-bold small" id="login-tab-btn" data-bs-toggle="pill"
+                        data-bs-target="#login-tab" type="button" role="tab">LOGIN</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link rounded-pill fw-bold small" id="signup-tab-btn" data-bs-toggle="pill"
+                        data-bs-target="#signup-tab" type="button" role="tab">REGISTER</button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="auth-tab-content">
+                <!-- Login Tab -->
+                <div class="tab-pane fade show active" id="login-tab">
+                    <div class="form-floating mb-3">
+                        <input type="text" id="login-user" class="form-control bg-white border-0 shadow-sm"
+                            placeholder="Username">
+                        <label for="login-user" class="text-muted"><i class="bi bi-person me-2"></i>Username</label>
+                    </div>
+                    <div class="form-floating mb-4">
+                        <input type="password" id="login-pass" class="form-control bg-white border-0 shadow-sm"
+                            placeholder="Password">
+                        <label for="login-pass" class="text-muted"><i class="bi bi-lock me-2"></i>Password</label>
+                    </div>
+                    <button id="login-btn"
+                        class="btn btn-lg btn-warning w-100 rounded-pill shadow-sm fw-bold text-dark sparkle-btn"
+                        style="background: var(--gold-primary);">
+                        Enter Nexus <i class="bi bi-arrow-right ms-2"></i>
+                    </button>
+                </div>
+
+                <!-- Signup Tab -->
+                <div class="tab-pane fade" id="signup-tab">
+                    <div class="form-floating mb-3">
+                        <input type="text" id="signup-user" class="form-control bg-white border-0 shadow-sm"
+                            placeholder="Username">
+                        <label for="signup-user" class="text-muted">Choose Username</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input type="email" id="signup-email" class="form-control bg-white border-0 shadow-sm"
+                            placeholder="Email">
+                        <label for="signup-email" class="text-muted">Email (Optional)</label>
+                    </div>
+                    <div class="form-floating mb-4">
+                        <input type="password" id="signup-pass" class="form-control bg-white border-0 shadow-sm"
+                            placeholder="Password">
+                        <label for="signup-pass" class="text-muted">Create Password</label>
+                    </div>
+                    <button id="signup-btn" class="btn btn-lg btn-outline-warning w-100 rounded-pill fw-bold text-dark">
+                        Create Account
+                    </button>
+                </div>
+            </div>
+
+            <div id="auth-feedback" class="mt-3 small fw-bold text-center d-none"></div>
+        </div>
+
+        <div class="mt-4 text-center">
+            <p class="text-muted x-small opacity-50">© 2026 NEXA AI SYSTEMS</p>
+        </div>
+    </div>
+
+    <!-- 0.5 TRANSITION QUOTE OVERLAY -->
+    <div id="transition-overlay"
+        class="position-fixed top-0 start-0 w-100 h-100 d-none flex-column justify-content-center align-items-center fade-in"
+        style="background: var(--bg-cream); z-index: 1500;">
+        <h1 id="transition-quote" class="display-4 fw-bold gradient-text text-center px-4 mb-3"></h1>
+        <div class="spinner-border text-warning" role="status"></div>
+    </div>
+
+    <!-- 0.7 MODE SELECTION SCREEN -->
+    <div id="mode-selection-page"
+        class="container-fluid vh-100 d-none flex-column justify-content-center align-items-center bg-cream fade-in">
+        <h1 class="display-5 fw-bold gradient-text mb-5 text-center">How do you want to learn today?</h1>
+
+        <div class="row g-4 w-100 px-4" style="max-width: 900px;">
+            <!-- Chat Mode -->
+            <div class="col-md-4">
+                <div class="card h-100 glass-morphism border-0 shadow-sm hover-scale text-center p-4 cursor-pointer selection-card"
+                    data-mode="chat">
+                    <div class="display-3 mb-3 text-primary"><i class="bi bi-chat-dots-fill"></i></div>
+                    <h3 class="fw-bold">Chat with AI</h3>
+                    <p class="text-muted small">Interactive text-based coaching for deep focus.</p>
+                </div>
+            </div>
+            <!-- Camera Mode -->
+            <div class="col-md-4">
+                <div class="card h-100 glass-morphism border-0 shadow-sm hover-scale text-center p-4 cursor-pointer selection-card"
+                    data-mode="camera">
+                    <div class="display-3 mb-3 text-success"><i class="bi bi-camera-video-fill"></i></div>
+                    <h3 class="fw-bold">Camera Mode</h3>
+                    <p class="text-muted small">Real-time mood detection with visual feedback.</p>
+                </div>
+            </div>
+            <!-- Voice Mode -->
+            <div class="col-md-4">
+                <div class="card h-100 glass-morphism border-0 shadow-sm hover-scale text-center p-4 cursor-pointer selection-card"
+                    data-mode="voice">
+                    <div class="display-3 mb-3 text-warning"><i class="bi bi-mic-fill"></i></div>
+                    <h3 class="fw-bold">Voice Chat</h3>
+                    <p class="text-muted small">1-on-1 hands-free 🎙️ conversation with AI.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 1: CHAT MODE -->
+    <div id="chat-page"
+        class="container-fluid vh-100 d-none flex-column justify-content-center align-items-center bg-cream fade-in">
+        <div class="glass-morphism p-4 w-100 shadow-lg d-flex flex-column" style="max-width: 600px; height: 75vh;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="fw-bold gradient-text m-0">AI Mentor Chat</h3>
+                <button class="btn btn-sm btn-outline-secondary rounded-pill back-to-modes"><i
+                        class="bi bi-x"></i></button>
+            </div>
+            <div id="chat-messages" class="flex-grow-1 overflow-auto mb-3 p-3 bg-white rounded-3 shadow-inner"
+                style="background: rgba(255,255,255,0.5) !important;">
+                <div class="ai-msg p-2 mb-2 bg-warning bg-opacity-10 rounded">Hello! What's on your mind today?</div>
+            </div>
+            <div id="mood-jump-container" class="mb-3 text-center">
+                <button id="jump-to-content-btn"
+                    class="btn btn-secondary rounded-pill shadow-sm px-4 py-2 w-100 position-relative overflow-hidden"
+                    style="background: #e9ecef; border: 1px solid #dee2e6; color: #6c757d;" disabled>
+                    <div id="btn-progress-bar" class="position-absolute top-0 start-0 h-100"
+                        style="width: 0%; background: var(--gold-accent); opacity: 0.3; z-index: 0; transition: width 0.5s ease;">
+                    </div>
+                    <span id="btn-text" class="position-relative" style="z-index: 1;">
+                        <i class="bi bi-hourglass-split me-2"></i>Analyzing your mood...
+                    </span>
+                </button>
+            </div>
+            <div class="input-group">
+                <input type="text" id="chat-input" class="form-control rounded-start-pill border-0 shadow-sm"
+                    placeholder="Ask me anything...">
+                <button id="send-chat-btn" class="btn btn-primary rounded-end-pill px-4">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 1: VOICE MODE -->
+    <div id="voice-page"
+        class="container-fluid vh-100 d-none flex-column justify-content-center align-items-center bg-cream fade-in">
+        <div class="text-center w-100" style="max-width: 600px;">
+            <h1 id="voice-status" class="display-5 fw-bold gradient-text mb-4">Listening for your voice...</h1>
+            <div class="voice-aura mx-auto mb-5 d-flex justify-content-center align-items-center"
+                style="width: 200px; height: 200px; border-radius: 50%; background: var(--gold-accent); box-shadow: 0 0 50px var(--gold-primary);">
+                <i class="bi bi-mic-fill display-1 text-white animate-pulse"></i>
+            </div>
+
+            <!-- Voice Mood Jump Button -->
+            <div class="mb-5">
+                <button id="voice-jump-to-content-btn"
+                    class="btn btn-secondary rounded-pill shadow-sm px-4 py-3 w-100 transition-all font-heading fw-bold"
+                    style="background: #e9ecef; border: 1px solid #dee2e6; color: #6c757d; font-size: 1.1rem;" disabled>
+                    <span id="voice-btn-text">
+                        <i class="bi bi-chat-heart me-2"></i>Listening for your mood...
+                    </span>
+                </button>
+            </div>
+
+            <p class="lead text-muted mb-4 italic">"I'm here to talk through your coding journey."</p>
+            <button class="btn btn-lg btn-outline-primary rounded-pill px-5 back-to-modes">Stop & Back</button>
+        </div>
+    </div>
+
+    <!-- PAGE 1: CAMERA MODE (Existing Landing & Emotion Capture) -->
+    <div id="landing-page" class="container-fluid vh-100 d-none flex-column justify-content-center align-items-center">
+        <!-- Back to modes btn for camera -->
+        <button
+            class="btn btn-sm btn-outline-secondary position-absolute top-0 end-0 m-3 rounded-pill back-to-modes">Change
+            Mode</button>
+
+        <!-- Welcome Header -->
+        <h1 id="welcome-header" class="display-4 fw-bold gradient-text mb-4 d-none fade-in">Welcome, Friend</h1>
+
+        <!-- Camera Container -->
+        <div class="video-container mx-auto mb-4 position-relative shadow-lg rounded-4 overflow-hidden"
+            style="max-width: 800px; width: 90%; aspect-ratio: 16/9; background: #000;">
+            <video id="video-feed" autoplay playsinline muted
+                style="width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);"></video>
+            <canvas id="face-canvas"></canvas>
+            <div class="emotion-overlay glass-morphism d-flex flex-column justify-content-center align-items-center">
+                <span id="detected-icon" class="mb-1"><i class="bi bi-emoji-neutral"></i></span>
+                <h3 id="detected-emotion" class="fw-bold m-0">Neutral</h3>
+            </div>
+        </div>
+
+        <!-- Quote -->
+        <div id="emotion-quote-box" class="mb-4 text-center px-3" style="min-height: 60px;">
+            <h4 id="emotion-quote" class="text-warning fst-italic fw-bold">"Scanning your vibe..."</h4>
+        </div>
+
+        <!-- Button -->
+        <button id="boost-btn" class="btn btn-lg btn-primary rounded-pill px-5 py-3 shadow-lg hover-scale">
+            Generate Lesson Plan 🚀
+        </button>
+    </div>
+
+    <!-- PAGE 2: CONTENT DASHBOARD -->
+    <div id="content-page" class="container-fluid py-4 min-vh-100 d-none fade-in">
+        <!-- Header -->
+        <!-- Control Bar: Unified Navigation & Actions -->
+        <div class="glass-morphism p-2 px-4 mb-4 rounded-pill shadow-sm sticky-top"
+            style="z-index: 1000; background: rgba(255, 255, 255, 0.95);">
+            <div class="d-flex justify-content-between align-items-center" style="min-height: 50px;">
+
+                <!-- Left: Back & Brand -->
+                <div class="d-flex align-items-center gap-3">
+                    <button id="back-btn"
+                        class="btn btn-outline-dark rounded-circle p-0 d-flex align-items-center justify-content-center shadow-sm"
+                        style="width: 40px; height: 40px; border-color: rgba(0,0,0,0.1); flex-shrink: 0;">
+                        <i class="bi bi-arrow-left"></i>
+                    </button>
+                    <div class="d-none d-md-block">
+                        <span class="fw-bold gradient-text h5 m-0" style="letter-spacing: -0.5px; line-height: 1;">Nexa
+                            Learn</span>
+                    </div>
+                </div>
+
+                <!-- Center: Categories -->
+                <div class="d-flex align-items-center">
+                    <nav id="category-nav" class="nav nav-pills bg-light rounded-pill p-1 border shadow-inner">
+                        <button class="nav-link active rounded-pill px-4 py-2 btn-sm fw-bold"
+                            data-category="tech">Tech</button>
+                        <button class="nav-link rounded-pill px-4 py-2 btn-sm fw-bold"
+                            data-category="arts">Arts</button>
+                        <button class="nav-link rounded-pill px-4 py-2 btn-sm fw-bold"
+                            data-category="movies">Movies</button>
+                        <button class="nav-link rounded-pill px-4 py-2 btn-sm fw-bold"
+                            data-category="motivation">Motivation</button>
+                    </nav>
+                </div>
+
+                <!-- Right: Actions & Mood -->
+                <div id="language-nav" class="d-flex align-items-center gap-3 d-none fade-in">
+                    <!-- Mood Badge (Simple) -->
+                    <span id="current-mood-text"
+                        class="badge bg-light text-dark border px-3 py-2 d-none d-lg-inline-block"
+                        style="font-size: 0.8rem; font-weight: 600;">Neutral</span>
+
+                    <!-- Language -->
+                    <select id="language-select" class="form-select form-select-sm border bg-white rounded-pill px-3"
+                        style="width: auto; font-weight: 600; color: var(--gold-dark); cursor: pointer; font-size: 0.85rem; height: 36px;">
+                        <option value="english">EN</option>
+                        <option value="hindi">HI</option>
+                        <option value="telugu">TE</option>
+                    </select>
+
+                    <!-- Actions -->
+                    <button id="download-btn"
+                        class="btn btn-sm btn-warning border-0 rounded-circle p-0 d-flex align-items-center justify-content-center shadow-sm"
+                        style="width: 38px; height: 38px; flex-shrink: 0;" title="Save Plan">
+                        <i class="bi bi-download"></i>
+                    </button>
+                    <button id="logout-btn"
+                        class="btn btn-sm btn-danger border-0 rounded-circle p-0 d-flex align-items-center justify-content-center shadow-sm"
+                        style="width: 38px; height: 38px; flex-shrink: 0;" title="Logout">
+                        <i class="bi bi-power"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRINTABLE SECTION WRAPPER -->
+        <div id="printable-lesson">
+            <!-- 1. LEARNING STRATEGY & MOTIVATION -->
+            <div class="alert glass-morphism border-0 mb-4" role="alert" style="background: #fff;">
+                <div class="d-flex gap-3 align-items-center">
+                    <div class="fs-1 text-warning"><i class="bi bi-lightbulb-fill"
+                            style="color: var(--gold-primary);"></i>
+                    </div>
+                    <div>
+                        <h5 class="alert-heading fw-bold mb-1">Recommended Strategy</h5>
+                        <!-- STORY MISSION (NEW) -->
+                        <div class="card glass-morphism border-0 shadow-sm mb-4 fade-in overflow-hidden">
+                            <div class="card-header bg-primary text-white py-3 border-0">
+                                <h5 class="m-0"><i class="bi bi-rocket-takeoff-fill me-2"></i>Active Coding Mission
+                                </h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <h4 id="story-title" class="fw-bold gradient-text mb-2">...</h4>
+                                <p id="story-task" class="lead mb-3">...</p>
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-warning text-dark rounded-pill px-3 py-2"
+                                        id="story-reward">...</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p id="learning-strategy" class="mb-0 text-muted">Loading strategy...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.5. FORMAL SYLLABUS OVERVIEW (NEW) -->
+            <div class="card mb-4 border-0 shadow-sm">
+                <div class="card-header bg-transparent border-bottom border-warning border-opacity-25">
+                    <h6 class="fw-bold m-0" style="color: var(--gold-dark);"><i
+                            class="bi bi-journal-text me-2"></i>SESSION
+                        SYLLABUS</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <!-- Objectives -->
+                        <div class="col-md-5 border-end border-warning border-opacity-25">
+                            <small class="text-uppercase text-muted fw-bold mb-2 d-block">🎯 Learning
+                                Objectives</small>
+                            <ul id="syllabus-objectives" class="list-unstyled mb-0 text-secondary small">
+                                <li>Loading...</li>
+                            </ul>
+                        </div>
+                        <!-- Context -->
+                        <div class="col-md-4 border-end border-warning border-opacity-25">
+                            <small class="text-uppercase text-muted fw-bold mb-2 d-block">🏢 Industry
+                                Context</small>
+                            <p id="syllabus-context" class="mb-0 text-secondary small">Loading...</p>
+                        </div>
+                        <!-- Prerequisites -->
+                        <div class="col-md-3">
+                            <small class="text-uppercase text-muted fw-bold mb-2 d-block">⏱️ Prerequisites</small>
+                            <p id="syllabus-prereq" class="mb-0 text-secondary small">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. CONCEPT LESSON (Adaptive) -->
+            <div class="card mb-4 border-0">
+                <div
+                    class="card-header bg-transparent border-bottom border-warning border-opacity-25 d-flex justify-content-between align-items-center">
+                    <span class="badge bg-warning text-dark border border-warning px-3 rounded-pill"
+                        style="background: var(--gold-accent) !important;">ADAPTIVE LESSON</span>
+                    <small class="text-muted">Adjusted for your mood</small>
+                </div>
+                <div class="card-body">
+                    <h4 id="lesson-title" class="fw-bold mb-3" style="color: var(--gold-dark);">Loading Lesson...
+                    </h4>
+                    <div id="lesson-text" class="mb-3 lead text-secondary"></div>
+                    <div class="p-3 bg-light rounded border border-warning border-opacity-10">
+                        <h6 class="text-uppercase text-muted small fw-bold mb-2">
+                            <i class="bi bi-code-square me-2 text-warning"></i><span
+                                id="lesson-example-type">Example</span>
+                        </h6>
+                        <pre id="lesson-example-content" class="mb-0 text-dark font-monospace"></pre>
+                    </div>
+                </div>
+            </div>
+            <!-- 2.5 MUSIC PLAYER (NEW) -->
+            <div id="music-section" class="card mb-4 border-0 fade-in overflow-hidden music-player-card">
+                <div class="card-header bg-dark text-white py-2 px-3 d-flex justify-content-between align-items-center"
+                    style="background: linear-gradient(90deg, #1a1a1a, #2c2c2c) !important; border-bottom: 2px solid var(--gold-primary);">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-music-note-beamed text-warning me-2 animate-pulse-subtle"></i>
+                        <span class="fw-bold small text-uppercase tracking-wider">Mood-Sync Player</span>
+                    </div>
+                    <span id="music-mood-badge" class="badge rounded-pill bg-warning text-dark px-3 py-1 fw-bold">Vibe
+                        Hub</span>
+                </div>
+                <div class="card-body p-0 position-relative">
+                    <div id="music-player-placeholder" class="p-3 bg-dark bg-opacity-10 text-center">
+                        <p class="mb-0 small text-muted italic">Preparing your custom vibe...</p>
+                    </div>
+                    <div id="music-player-container">
+                        <!-- YouTube Iframe injected by JS -->
+                        <div class="d-flex justify-content-center align-items-center bg-black" style="height: 150px;">
+                            <div class="spinner-border text-warning" role="status"></div>
+                        </div>
+                    </div>
+                    <!-- Hidden YouTube Player for Audio -->
+                    <div id="hidden-music-player" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- 2.6 VIDEO HUB (NEW - ALWAYS VISIBLE) -->
+            <div id="video-hub" class="mb-4 fade-in">
+                <div class="d-flex align-items-center mb-3">
+                    <i class="bi bi-play-circle-fill text-warning me-2 fs-4"></i>
+                    <h5 class="m-0 fw-bold text-uppercase" style="letter-spacing: 1px;">Video Content</h5>
+                    <div class="ms-auto line-gold flex-grow-1 mx-3"
+                        style="height: 1px; background: linear-gradient(90deg, var(--gold-primary), transparent);">
+                    </div>
+                </div>
+                <div id="video-container">
+                    <!-- Default: Search Interface for Recommendations -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <div class="position-relative">
+                                <i class="bi bi-search position-absolute top-50 translate-middle-y ms-4 text-warning fs-5"
+                                    style="z-index: 10; pointer-events: none;"></i>
+                                <input type="text" id="content-search-input"
+                                    class="form-control form-control-lg rounded-pill border-0 shadow-lg ps-5 pe-4"
+                                    placeholder="🔍 Search for movies, documentaries, or art content..." style="background: linear-gradient(135deg, #fff 0%, #fffbf0 100%); 
+                                           border: 2px solid var(--gold-primary) !important; 
+                                           box-shadow: 0 4px 20px rgba(212, 175, 55, 0.3), 0 0 0 3px rgba(212, 175, 55, 0.1) !important;
+                                           font-size: 1.1rem;
+                                           padding: 1rem 1rem 1rem 3.5rem;
+                                           animation: pulse-border 2s ease-in-out infinite;">
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <button id="content-search-btn"
+                                class="btn btn-lg btn-warning w-100 rounded-pill shadow-lg text-dark fw-bold"
+                                style="font-size: 1.1rem; padding: 0.8rem;">
+                                <i class="bi bi-stars me-2"></i>Find Content
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Results Table -->
+                    <div id="recommendation-results" class="table-responsive d-none fade-in">
+                        <table class="table table-hover align-middle glass-morphism"
+                            style="background: rgba(255,255,255,0.95); border-radius: 15px; overflow: hidden;">
+                            <thead class="bg-dark text-white">
+                                <tr>
+                                    <th scope="col" class="py-3 ps-4">Title</th>
+                                    <th scope="col" class="py-3">Platform</th>
+                                    <th scope="col" class="py-3">Why it fits</th>
+                                    <th scope="col" class="py-3 pe-4 text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recommendation-table-body">
+                                <!-- Rows will be injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="video-embed-container" class="row g-4 d-none">
+                        <!-- Youtube Videos injected here for Tech/Motivation -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2.7 INTERACTIVE QUIZ (NEW - ALWAYS VISIBLE) -->
+            <div id="quiz-hub" class="fade-in">
+                <div class="d-flex align-items-center mb-3">
+                    <i class="bi bi-puzzle-fill text-warning me-2 fs-4"></i>
+                    <h5 class="m-0 fw-bold text-uppercase" style="letter-spacing: 1px;">Interactive Quiz</h5>
+                    <div class="ms-auto line-gold flex-grow-1 mx-3"
+                        style="height: 1px; background: linear-gradient(90deg, var(--gold-primary), transparent);">
+                    </div>
+                </div>
+                <div id="quiz-container" class="card p-4 border-0 shadow-sm">
+                    <div class="text-center py-3">
+                        <p class="text-muted mb-0 small">Quiz will load after content selection.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2.8 DATABASE HISTORY PORTAL (NEW) -->
+            <div id="db-portal" class="mt-5 pt-5 fade-in">
+                <div class="d-flex align-items-center mb-3">
+                    <th>Features</th>
+                    <th>Plan</th>
+                    <th>Updated</th>
+                    </tr>
+                    </thead>
+                    <tbody id="db-progress-body">
+                        <tr>
+                            <td colspan="5" class="text-center py-3">Loading progress...</td>
+                        </tr>
+                    </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer bg-light py-1 text-center">
+        <small class="text-muted"><i class="bi bi-shield-lock-fill me-1"></i>Secure Showcase Mode -
+            Database is updating in real-time</small>
+    </div>
+    </div>
+    </div>
+
+    </div>
+    </div>
+
+    <!-- LOG OVERLAY (NEW) -->
+    <div id="debug-overlay" class="fixed-bottom p-2 bg-dark text-white opacity-75 small font-monospace"
+        style="z-index: 9999; pointer-events: none; border-top: 2px solid var(--gold-primary); height: 80px; overflow-y: auto;">
+        <div class="d-flex justify-content-between mb-1">
+            <span class="text-warning fw-bold">SYSTEM LOGS (v6):</span>
+            <span id="log-status" class="text-muted">Monitoring...</span>
+        </div>
+        <div id="log-content">Initializing Deep Recovery...</div>
+    </div>
+
+    <!-- CONFETTI & JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="static/js/main.js?v=ULTRA_FIX_v6"></script>
+</body>
+
+</html>
